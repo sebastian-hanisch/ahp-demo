@@ -325,8 +325,8 @@ def experiment_scale(ms=C.EXP_SCALE_M, sigma=C.EXP_QUESTION_SIGMA, draws=C.EXP_S
 
 
 def random_index_table(ms=range(3, 10)) -> list[dict]:
-    """Die simulierte Tabelle neben den beiden Tabellen der Quellen."""
-    return [{"m": m, "sim": ri_for(m)[0], "se": ri_for(m)[1], "table_a": C.RI_TABLE_A[m], "table_b": C.RI_TABLE_B[m]} for m in ms]
+    """Die simulierte Tabelle neben der veröffentlichten (`C.RI_TABLE_LIT`; None, wo sie keinen Wert nennt)."""
+    return [{"m": m, "sim": ri_for(m)[0], "se": ri_for(m)[1], "lit": C.RI_TABLE_LIT.get(m)} for m in ms]
 
 
 # ----------------------------------------------------------------------------- Verdikte (live aus den Zeilen)

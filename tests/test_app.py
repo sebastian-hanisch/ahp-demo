@@ -111,3 +111,9 @@ def test_permalink_values_are_clipped_and_unknown_choices_ignored():
     assert at.slider(key="n_slider").value == 40 and at.slider(key="m_slider").value == 3
     assert at.selectbox(key="question_select").value == "wichtigkeit"
     assert at.selectbox(key="sigma_select").value == 0.2 and at.selectbox(key="gamma_select").value == 2.0
+
+
+def test_the_standard_error_in_the_random_index_help_has_a_decimal_comma():
+    helps = [m.help for m in _fresh_app().metric if m.label == "λmax"]
+    assert len(helps) == 1
+    assert "über 20.000 zufällige Matrizen (Standardfehler 0," in helps[0], helps[0]

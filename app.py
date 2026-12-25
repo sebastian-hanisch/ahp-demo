@@ -172,8 +172,8 @@ c2.metric("Platz 1: geom. Mittel", names[gm_r.top1], delta=f"τ gegen Nutzen: {d
 c3.metric("Konsistenz CR", de(a.cr, 3), delta=f"Schwelle {de(settings.threshold, 2)}: {'darunter' if a.cr <= settings.threshold else 'darüber'}", delta_color="off",
           help="CR = CI / RI mit dem simulierten Random Index. Eine Aussage über Widersprüche zwischen den Urteilen, keine Garantie für richtige Gewichte.")
 c4.metric("λmax", de(a.lmax, 3), delta=f"CI = {de(a.ci, 3)}, RI = {de(a.ri, 2)} (simuliert)", delta_color="off",
-          help=f"Größter Eigenwert der Matrix; bei vollständiger Konsistenz gleich m = {settings.m}. Der Random Index ist der Mittelwert über {C.RI_DRAWS:,} zufällige Matrizen "
-               f"(Standardfehler {de(a.ri_se, 3)}).".replace(",", "."))
+          help=f"Größter Eigenwert der Matrix; bei vollständiger Konsistenz gleich m = {settings.m}. Der Random Index ist der Mittelwert über " + f"{C.RI_DRAWS:,}".replace(",", ".")
+               + f" zufällige Matrizen (Standardfehler {de(a.ri_se, 3)}).")
 
 left, right = st.columns(2)
 with left:
@@ -237,6 +237,8 @@ if exp:
     st.dataframe(ev_gm_table(exp["ev_gm"]), hide_index=True, width="stretch")
     st.markdown("**Weniger Vergleiche** (Log-Kleinste-Quadrate auf den vorhandenen Paaren; 5 Kriterien, σ = 0,2; in Klammern die Zahl der Vergleiche)")
     st.plotly_chart(build_comparisons(exp["comparisons"]), width="stretch", key="comparisons_chart")
+    st.caption("Der Best-Worst-Stern vergleicht alle Kriterien mit dem wichtigsten und dem unwichtigsten. Welche das sind, nimmt die Messung aus den wahren Gewichten: "
+               "Die Wahl der beiden Kriterien ist damit als fehlerfrei angenommen.")
 
     st.markdown("### Experiment 2: Wenn die Urteile verstärkt werden")
     st.caption("5 Kriterien, σ = 0,4, Saaty-Skala, 5 000 Matrizen: Anteil, bei dem die elementweise Potenz γ ein Paar der Gewichte strikt umkehrt.")
@@ -250,9 +252,10 @@ if exp:
     st.plotly_chart(build_consistency(exp["consistency"]), width="stretch", key="consistency_chart")
     verdict(verdict_consistency(exp["consistency"], exp["compression"]))
     st.dataframe(consistency_table(exp["consistency"], exp["compression"]), hide_index=True, width="stretch")
-    st.markdown("**Der Random Index hängt an der Erzeugung der Zufallsmatrizen.** Simuliert (Einträge unabhängig und gleichverteilt aus den 17 Skalenwerten) gegen zwei "
-                "Tabellen aus Suchzusammenfassungen von Quellen (nicht im Original geprüft):")
-    st.dataframe([{"m": r["m"], "simuliert": de(r["sim"], 3), "Standardfehler": de(r["se"], 3), "Tabelle A": de(r["table_a"], 2), "Tabelle B": de(r["table_b"], 2)}
+    st.markdown("**Der Random Index hängt an der Erzeugung der Zufallsmatrizen.** Simuliert (Einträge unabhängig und gleichverteilt aus den 17 Skalenwerten) neben der "
+                "Tabelle in Ágoston und Csató (arXiv:2102.10558, Tabelle 1, Werte nach Bozóki und Rapcsák; dort ab 4 Kriterien). Für 4 bis 9 Kriterien liegt die Simulation "
+                "innerhalb von zwei Standardfehlern; für 3 Kriterien ergibt die Aufzählung aller 4 913 Skalenmatrizen 0,5245.")
+    st.dataframe([{"m": r["m"], "simuliert": de(r["sim"], 3), "Standardfehler": de(r["se"], 3), "Ágoston/Csató, Tabelle 1": de(r["lit"], 3) if r.get("lit") else "–"}
                   for r in exp["ri"]], hide_index=True, width="stretch")
 
     st.markdown("### Experiment 4: Die Frage entscheidet, und die Skala 1 bis 9")
@@ -280,7 +283,7 @@ st.markdown(
 |---|---|---|
 | **Das Urteilsmodell stimmt** (lognormales Rauschen, gleiches σ für alle Paare, keine Zyklen als Absicht) | Es ist angenommen, nicht gemessen. Echte Urteile haben Anker, runde Zahlen und systematische Verzerrungen; die Demo sagt nichts über Menschen. | – |
 | **Die Konsistenz echter Urteile** | Wie konsistent Menschen urteilen, ist nicht simuliert; ob CR ≤ 0,1 echte Fehler trennt, ist eine Frage an Menschen. | – |
-| **Der Random Index ist eine Konstante** | Er hängt an der Erzeugung der Zufallsmatrizen; die Demo simuliert ihn (gleichverteilte Skalenwerte) und zeigt zwei Tabellen daneben. | – |
+| **Der Random Index ist eine Konstante** | Er hängt an der Erzeugung der Zufallsmatrizen; die Demo simuliert ihn (gleichverteilte Skalenwerte) und zeigt eine veröffentlichte Tabelle daneben. | – |
 | **Die Saaty-Skala 1 bis 9** | Größere Verhältnisse werden abgeschnitten; andere Skalen (geometrisch, balanciert) sind nicht gemessen. Stetige Urteile dienen nur als Gegenprobe. | – |
 | **Gewichte aus einer einzigen Matrix** | Die Hierarchie und die Synthese über die Alternativen (paarweise je Kriterium) sind nicht enthalten; die Rangumkehr durch eine hinzugefügte Alternative steht dort. | Rangumkehr |
 | **Ein Punkt statt eines Bereichs** | Eine Matrix liefert genau einen Gewichtsvektor; die Unsicherheit der Urteile wird nicht weitergegeben. | Unsichere Gewichte |
@@ -314,11 +317,11 @@ $\mathrm{R}$ auf die Saaty-Skala (kaufmännisch, abgeschnitten bei 9 und $1/9$).
 
 **Abstand.** $\mathrm{TV}(\hat w, w) = \tfrac12 \sum_k |\hat w_k - w_k|$.
 
-**Literatur** (nur aus Zusammenfassungen, nicht im Original geprüft): T. L. Saaty, *The Analytic Hierarchy Process*, McGraw-Hill, 1980; G. Crawford, C. Williams,
-*The Analysis of Subjective Judgment Matrices*, RAND R-2572-1, 1985 (geometrisches Mittel als Alternative zum Eigenvektor); C. A. Bana e Costa, J.-C. Vansnick, *A critical
-analysis of the eigenvalue method used to derive priorities in AHP*, European Journal of Operational Research 187(3), 2008, S. 1422–1428 (Ordnungserhaltung);
-G. W. Fischer, *Range sensitivity of attribute weights in multiattribute value models*, Organizational Behavior and Human Decision Processes 62(3), 1995, S. 252–266
-(direkte Wichtigkeit bereichsunempfindlich).
+**Literatur.** L. Csató, D. G. Petróczy, *On the monotonicity of the eigenvector method*, [arXiv:1902.10790](https://arxiv.org/abs/1902.10790): Eigenvektor (dort nach Saaty 1977)
+und geometrisches Mittel (dort u. a. nach Crawford und Williams 1985); das geometrische Mittel erfüllt zwei Monotonie-Eigenschaften, die der Eigenvektor verletzen kann.
+Dort zitiert: Bana e Costa und Vansnick (2008), wonach der Eigenvektor eine Bedingung der Ordnungserhaltung verletzen kann. K. C. Ágoston, L. Csató, *Inconsistency thresholds
+for incomplete pairwise comparison matrices*, [arXiv:2102.10558](https://arxiv.org/abs/2102.10558): Random Index durch Simulation, Werte in Tabelle 1. Department for
+Communities and Local Government, *Multi-criteria analysis: a manual*, London 2009: Swing Weighting und AHP.
         """
     )
 

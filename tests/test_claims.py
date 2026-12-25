@@ -5,6 +5,9 @@ Toleranz 0,5 Punkte, Gewichtsabstände mit 0,003 bis 0,005, damit Rundung und Bi
 Trefferquote über 200 Matrizen ist 1,3 bis 3,5 Punkte: Unterschiede unter etwa 6 Punkten sind NICHT belastbar und stehen nirgends als Aussage.
 """
 
+import itertools
+
+import numpy as np
 import pytest
 
 import ahp_constants as C
@@ -153,13 +156,55 @@ def test_simulated_random_index(m, sim):
     assert ri == pytest.approx(sim, abs=0.006) and se < 0.006
 
 
-def test_no_literature_table_is_reproduced_in_every_row():
-    """Keine der beiden Tabellen stimmt in allen Zeilen innerhalb von zwei Standardfehlern mit der Simulation überein."""
+def test_the_simulated_random_index_agrees_with_the_published_table_from_4_criteria():
+    """Ágoston/Csató, Tabelle 1 (4 bis 9 Kriterien): jede Zeile innerhalb von zwei Standardfehlern; für 3 Kriterien nennt die Tabelle keinen Wert."""
     rows = ev.random_index_table()
-    for key in ("table_a", "table_b"):
-        assert any(abs(r["sim"] - r[key]) > 2 * r["se"] for r in rows), key
-    first = cell(rows, m=3)
-    assert abs(first["sim"] - first["table_a"]) > 8 * first["se"]
+    assert cell(rows, m=3)["lit"] is None
+    for r in rows:
+        if r["m"] > 3:
+            assert abs(r["sim"] - r["lit"]) <= 2 * r["se"], r
+
+
+def test_the_exact_random_index_at_3_criteria():
+    """Aufzählung aller 17^3 = 4 913 Skalenmatrizen."""
+    cis = []
+    for a, b, c in itertools.product(C.SAATY_VALUES, repeat=3):
+        A = np.array([[1, a, b], [1 / a, 1, c], [1 / b, 1 / c, 1]])
+        cis.append((np.linalg.eigvals(A).real.max() - 3) / 2)
+    assert len(cis) == 4913 and np.mean(cis) == pytest.approx(0.5245, abs=5e-5)
+
+
+@pytest.mark.parametrize("m,sigma,best", [(5, 0.0, 93.5), (5, 0.8, 84.5), (3, 0.8, 75.5)])
+def test_the_true_weights_hit_first_place_more_often_than_both_derivations(ev_gm, m, sigma, best):
+    r = cell(ev_gm, m=m, sigma=sigma)
+    assert pct(max(r["hit_ev"], r["hit_gm"])) == pytest.approx(best, abs=0.5) and pct(r["hit_wahr"]) == pytest.approx({5: 96.5, 3: 94.0}[m], abs=0.5)
+
+
+def test_the_true_weights_are_ahead_by_more_than_two_paired_standard_errors_in_10_of_12_cells(ev_gm):
+    """Wahre Gewichte gegen die bessere Ableitung, gepaart über dieselben 200 Matrizen (Standardfehler der Differenz je Matrix)."""
+    assert len(ev_gm) == 12 and all(r["hit_wahr"] > max(r["hit_ev"], r["hit_gm"]) for r in ev_gm)
+    assert all(abs(r["hit_ev"] - r["hit_gm"]) <= 0.015 + 1e-9 for r in ev_gm)
+    behind = {}
+    for r in ev_gm:
+        m, sg = r["m"], r["sigma"]
+        best = "hit_ev" if r["hit_ev"] >= r["hit_gm"] else "hit_gm"
+        diff = []
+        for s in C.SWEEP_SEEDS:
+            case = ev.make_case(C.EXP_N, m, s, 1.0, "roh")
+            vec_ev, _, vec_gm = ev.derive(ev.mx.judgment_matrix(case.w, sg, ev.pair_noise(m, s), "saaty")[0])
+            normed, top = ev.sc.minmax(case.S), ev.sc.top1(case.utility)
+            derived = vec_ev if best == "hit_ev" else vec_gm
+            diff.append(float(ev.sc.top1(ev.sc.weighted_score(normed, case.w)) == top) - float(ev.sc.top1(ev.sc.weighted_score(normed, derived)) == top))
+        assert np.mean(diff) == pytest.approx(r["hit_wahr"] - r[best], abs=1e-12)
+        if not np.mean(diff) > 2 * np.std(diff, ddof=1) / np.sqrt(len(diff)):
+            behind[(m, sg)] = round(100 * float(np.mean(diff)), 1)
+    assert behind == {(5, 0.0): 3.0, (7, 0.0): 3.5}
+
+
+@pytest.mark.parametrize("m,cont,saaty", [(3, 0.114, 0.119), (5, 0.116, 0.120), (8, 0.103, 0.112)])
+def test_the_scale_costs_little_at_strong_noise(m, cont, saaty):
+    r = cell(ev.experiment_scale(ms=(m,), sigma=0.8), m=m)
+    assert r["tv_stetig"] == pytest.approx(cont, abs=0.003) and r["tv_saaty"] == pytest.approx(saaty, abs=0.003)
 
 
 # ----------------------------------------------------------------------------- Experiment 4: Frage und Skala

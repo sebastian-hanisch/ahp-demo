@@ -40,11 +40,10 @@ SAATY_MAX = 9                                  # Obergrenze der Urteilsskala; Un
 SAATY_VALUES = tuple([1.0 / k for k in range(9, 1, -1)] + [1.0] + [float(k) for k in range(2, 10)])   # 17 Skalenwerte
 CR_THRESHOLD = 0.1                             # Konvention der Experimente (der Regler THRESHOLD_CHOICES ändert nur die Anzeige)
 
-# Random Index: Die Demo SIMULIERT ihn (gleichverteilte Skalenwerte, Eigenvektor-lambda_max). Die Tabellenwerte unten stammen aus
-# Suchzusammenfassungen zweier Quellen (nicht im Original geprüft) und dienen nur dem Vergleich; sie stimmen untereinander nicht überein.
+# Random Index: Die Demo SIMULIERT ihn (gleichverteilte Skalenwerte, Eigenvektor-lambda_max). Die Tabellenwerte unten dienen nur dem Vergleich:
+# Ágoston und Csató, arXiv:2102.10558, Tabelle 1 (Werte nach Bozóki und Rapcsák 2008); die Tabelle beginnt bei 4 Kriterien.
 RI_DRAWS = 20000
-RI_TABLE_A = {3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41, 9: 1.45}
-RI_TABLE_B = {3: 0.52, 4: 0.89, 5: 1.11, 6: 1.25, 7: 1.35, 8: 1.45, 9: 1.49}
+RI_TABLE_LIT = {4: 0.884, 5: 1.109, 6: 1.249, 7: 1.341, 8: 1.404, 9: 1.451}
 
 # Feste Instanzen für alle Experimente: Mittel über SWEEP_SEEDS, nie ein einzelner Seed als Befund.
 SWEEP_SEEDS = tuple(range(200000, 200200))

@@ -119,9 +119,9 @@ def test_experiment_question_target_hits_every_time_in_the_raw_world():
     assert ziel["hit"] == 1.0 and ziel["se"] == 0.0
 
 
-def test_random_index_table_has_both_literature_columns():
+def test_random_index_table_has_the_published_column_from_4_criteria():
     t = ev.random_index_table(range(3, 6))
-    assert [r["m"] for r in t] == [3, 4, 5] and t[0]["table_a"] == 0.58 and t[0]["table_b"] == 0.52 and t[0]["sim"] == ev.ri_for(3)[0]
+    assert [r["m"] for r in t] == [3, 4, 5] and t[0]["lit"] is None and t[1]["lit"] == 0.884 and t[0]["sim"] == ev.ri_for(3)[0]
 
 
 def test_verdicts_read_their_numbers_from_the_rows():

@@ -14,7 +14,7 @@ Gewichte w; seine **Paarurteile** sind ein **angenommenes** Modell (lognormales 
 
 **Im Urteilsmodell dieser Demo ist nicht die Ableitung (Eigenvektor oder geometrisches Mittel) das Problem, sondern Skala, Frage und Konsistenzmaß.** Eigenvektor und geometrisches
 Mittel sind in Genauigkeit und Entscheidung gleichauf (bei 3 Kriterien sogar identisch). Unterschiede liegen woanders: Die Skala 1 bis 9 macht den Fehler bei mäßigem Rauschen
-(σ = 0,2) etwa doppelt so groß wie stetige Urteile, bei starkem Rauschen kaum noch; ein kleines Konsistenzverhältnis garantiert keine Richtigkeit; und ob AHP bei schmaler Spannweite
+(σ = 0,2) etwa doppelt so groß wie stetige Urteile, bei starkem Rauschen (σ = 0,8) kaum noch (0,119 / 0,120 / 0,112 gegen 0,114 / 0,116 / 0,103 bei 3 / 5 / 8 Kriterien); ein kleines Konsistenzverhältnis garantiert keine Richtigkeit; und ob AHP bei schmaler Spannweite
 scheitert, entscheidet in der Welt der Rohwerte die **gestellte Frage** (Wichtigkeit gegen Schwenk), nicht das Verfahren. In Genauigkeit und Trefferquote trennt nichts den Eigenvektor
 vom geometrischen Mittel; der klarste Unterschied ist die **Ordnungsstabilität**: Werden alle Urteile verstärkt, kann der Eigenvektor ein Paar umkehren, das geometrische Mittel nie.
 
@@ -27,8 +27,8 @@ vom geometrischen Mittel; der klarste Unterschied ist die **Ordnungsstabilität*
   Voreinstellung der Demo sind deshalb 5 Kriterien.
 - **Ein hohes Konsistenzverhältnis zeigt bei kleinem bis mäßigem Rauschen größere Fehler an, ein niedriges garantiert keine Richtigkeit.** Bei σ = 0,2 ist der Abstand für CR > 0,1 doppelt so groß wie für CR ≤ 0,1;
   bei σ = 0,8 sind beide nahezu gleich (0,117 gegen 0,121). Eine vollständig konsistente, aber verdichtete Matrix hat CR = 0 und einen Abstand von 0,144.
-- **Der Random Index ist keine Konstante.** Die Demo simuliert ihn (gleichverteilte Skalenwerte); bei 3 Kriterien 0,529 ± 0,005 (die Aufzählung aller 4 913 Skalenmatrizen gibt 0,5245) gegen 0,58 in der einen und 0,52 in der anderen Tabelle der
-  Quellen (nach Suchzusammenfassungen, nicht im Original geprüft). Keine Tabelle wird in allen Zeilen innerhalb von zwei Standardfehlern getroffen, die zweite vor allem wegen der Zeilen für 8 und 9 Kriterien.
+- **Der simulierte Random Index passt zur veröffentlichten Tabelle.** Die Demo simuliert ihn (gleichverteilte Skalenwerte); bei 3 Kriterien 0,529 ± 0,005 (die Aufzählung aller 4 913 Skalenmatrizen gibt 0,5245).
+  Für 4 bis 9 Kriterien liegt jede Zeile innerhalb von zwei Standardfehlern der Werte in Ágoston und Csató ([arXiv:2102.10558](https://arxiv.org/abs/2102.10558), Tabelle 1, nach Bozóki und Rapcsák; die Tabelle beginnt bei 4 Kriterien).
 - **Die Zahlen sind neu gemessen.** Die Phase 0 rechnete mit `numpy.default_rng`; die Demo nutzt den SplitMix64-Strom des Generators. Die Werte verschieben sich um ein bis zwei
   Standardfehler (Verstärkung γ = 2: 5,4 % statt 4,6 %; Random Index bei 3 Kriterien 0,529 statt 0,520).
 - **Das Preset „Verstärkung kippt den Eigenvektor“ ist ein Zufallsfall,** kein festes Gegenbeispiel: Es ist auf einen Seed abgestimmt, bei dem ein klar geordnetes Paar des
@@ -69,7 +69,7 @@ Alle Zahlen: `tests/test_claims.py`. Trefferquoten über 200 feste Matrizen, n =
 | … und Platz 1 (5 Kriterien) | σ = 0: EV 93,5 %, GM 92,5 %; σ = 0,2: 89,5 / 90,0 %; σ = 0,4: 90,0 / 90,5 %; σ = 0,8: 83,5 / 84,5 %; wahre Gewichte 96,5 %. In keiner Zelle mehr als 1,5 Punkte Unterschied. | `test_first_place_for_both_derivations`, `test_eigenvector_and_geometric_mean_are_level…` |
 | Wie oft ordnen EV und GM ein Paar entgegengesetzt? (σ = 0 / 0,2 / 0,4 / 0,8) | 3 Kriterien: nie. 5 Kriterien: 0 / 0,5 / 2,5 / 15 %. 7 Kriterien: 0 / 2,5 / 13 / 35 %. | `test_share_of_matrices_where…` |
 | Wie oft liegt CR über 0,1? (5 Kriterien, σ = 0 / 0,2 / 0,4 / 0,8) | 10,5 / 12,5 / 18,5 / 74,5 % (200 Matrizen, Standardfehler bis 3 Punkte); schon die Rundung auf die Skala allein macht Matrizen „inkonsistent“. | `test_share_of_matrices_with_a_consistency_ratio…` |
-| Weniger Vergleiche (5 Kriterien, σ = 0,2, Log-Kleinste-Quadrate; Abstand zu w) | Stern um ein Kriterium (4 Vergleiche) 0,095; Kette (4) 0,108; Best-Worst-Stern (7) 0,066; zufällig 7 von 10 0,070; alle 10 0,057. | `test_fewer_comparisons` |
+| Weniger Vergleiche (5 Kriterien, σ = 0,2, Log-Kleinste-Quadrate; Abstand zu w) | Stern um ein Kriterium (4 Vergleiche) 0,095; Kette (4) 0,108; Best-Worst-Stern (7) 0,066; zufällig 7 von 10 0,070; alle 10 0,057. Welches Kriterium das wichtigste und das unwichtigste ist, nimmt der Best-Worst-Stern aus den wahren Gewichten (fehlerfreie Wahl angenommen). | `test_fewer_comparisons` |
 | Verstärkung γ = 0,5 / 1,5 / 2 / 3 (5 Kriterien, σ = 0,4, 5 000 Matrizen): strikte Umkehr | **Eigenvektor 2,6 / 2,7 / 5,4 / 7,9 %; geometrisches Mittel 0 %** (exakt invariant). | `test_amplification_reverses…` |
 | Das feste 4 × 4-Gegenbeispiel (A12 = A13 = A14 = 1/3, A23 = 1/2, A24 = 7, A34 = 3) | EV(A): 3 > 2 > 4 > 1; EV(A²): 2 > 3 > 4 > 1; GM beide 3 > 2 > 4 > 1. | `test_counterexample_orders` |
 | Konsistenzverhältnis und Richtigkeit (5 Kriterien; σ = 0 / 0,2 / 0,4 / 0,8; 5 000 Matrizen) | Abstand bei CR ≤ 0,1 / CR > 0,1: 0,041 / 0,107; 0,050 / 0,103; 0,071 / 0,094; **0,117 / 0,121**. Anteil CR > 0,1: 7,2 / 8,5 / 15,7 / 70,8 %. | `test_consistency_ratio_and_distance` |
@@ -87,9 +87,10 @@ Alle Zahlen: `tests/test_claims.py`. Trefferquoten über 200 feste Matrizen, n =
 - **Der Random Index hängt an der Erzeugung.** Andere Verfahren geben andere Werte; die Schwelle 0,1 ist eine Konvention.
 - **Gewichte aus einer einzigen Matrix.** Die Hierarchie und die Synthese über die Alternativen (paarweise je Kriterium) sind nicht enthalten; die Rangumkehr durch eine hinzugefügte
   Alternative steht in einem eigenen Stück.
-- **Kleine Unterschiede sind Rauschen.** Eigenvektor, geometrisches Mittel und wahre Gewichte liegen bei gleichmäßigen Kriterien innerhalb von zwei Standardfehlern, wo das erste
-  Kriterium nicht verschmälert ist.
-- **Ein Generator, eine Gewichtsverteilung.** n = 20, 3 bis 8 Kriterien, Gewichte gleichverteilt über dem Simplex; Quellenangaben nur aus Zusammenfassungen, nicht im Original geprüft.
+- **Kleine Unterschiede sind Rauschen.** Eigenvektor und geometrisches Mittel liegen in allen zwölf Zellen (3, 5 und 7 Kriterien, σ = 0 bis 0,8, kein Kriterium verschmälert) höchstens 1,5 Punkte auseinander. Die wahren
+  Gewichte treffen Platz 1 dagegen in jeder dieser Zellen häufiger als beide, in 10 von 12 um mehr als zwei Standardfehler der Differenz (gepaart über dieselben 200 Matrizen): bei 5 Kriterien 96,5 % gegen 83,5 / 84,5 % (σ = 0,8),
+  bei 3 Kriterien 94,0 % gegen 75,5 % (σ = 0,8). Die beiden Ausnahmen sind 5 und 7 Kriterien ohne Rauschen (Vorsprung 3,0 und 3,5 Punkte).
+- **Ein Generator, eine Gewichtsverteilung.** n = 20, 3 bis 8 Kriterien, Gewichte gleichverteilt über dem Simplex.
 - **Eine Normierung (Min-Max).** Mit anderen Normierungen verschieben sich die Zahlen; das steht im zweiten Stück.
 
 ## Verifikation
