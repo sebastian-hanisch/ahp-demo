@@ -97,6 +97,17 @@ Weiter unten: vier Experimente (**🔬**), **🚧 Wo die Annahmen enden** und de
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/vergleiche-zu-gewichten-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Gewichte sagen, wie stark ein Merkmal in eine Entscheidung eingeht. Beim **AHP** nennt man sie nicht direkt, sondern vergleicht je zwei Merkmale: Wie viel wichtiger ist das eine als das andere? Aus den Antworten berechnet man die Gewichte und eine Prüfzahl für Widersprüche. Sie schlägt an, wenn Antworten einander widersprechen, erkennt aber nicht jeden systematischen Fehler, etwa wenn jemand alle Unterschiede gleichmäßig untertreibt. Die Demo spielt das mit einem erfundenen Entscheider durch. Sie zeigt auch, dass die Frage zählt: nach der Wichtigkeit im Allgemeinen oder nach dem Wert des Unterschieds zwischen der schlechtesten und der besten Alternative. Wie Menschen wirklich antworten, hat sie nicht gemessen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/vergleiche-zu-gewichten-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert AHP", expanded=True):
     st.markdown(
         """
@@ -294,6 +305,27 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/vergleiche-zu-gewichten-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist eine Matrix aus Paarurteilen über Kriterien, gesucht sind Gewichte, die gut zu ihnen passen, und ein Maß für die Widersprüche zwischen den Urteilen.
+
+| Symbol | Bedeutung |
+|---|---|
+| $m$ | Zahl der Kriterien |
+| $a_{ij}$ | Urteil: wie viel wichtiger Kriterium i als Kriterium j ist |
+| $w$ | wahre Gewichte des simulierten Entscheiders |
+| $z$ | Gewichte, auf die sich die Urteile beziehen |
+| $\lambda_{\max}$ | größter Eigenwert der Matrix |
+| CI, CR, RI | Konsistenzindex, Konsistenzverhältnis, Random Index (mittlerer Index zufälliger Matrizen) |
+| $\sigma$ | Stärke des Rauschens in den Urteilen |
+| $\gamma$, $\beta$ | Potenz, mit der die Urteile verstärkt oder abgeschwächt werden, und Verdichtung der Gewichte vor dem Urteil |
+| $\Delta_k$ | Spannweite des Wertes in Kriterium k über die Alternativen |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/vergleiche-zu-gewichten-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Paarvergleichsmatrix.** Eine positive reziproke Matrix $A = (a_{ij})$ mit $a_{ii} = 1$ und $a_{ji} = 1/a_{ij}$; sie ist **konsistent**, wenn $a_{ik} = a_{ij}\, a_{jk}$ für
